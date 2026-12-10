@@ -9,5 +9,36 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-065343-F63C-DenisEtAlMaxAnticoherenceOrderFixedPurity",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For every spin $j=N/2$ and every fixed global purity $p$ in the stated range, determine the greatest order $t$ of total anticoherence attainable by a state of purity exactly $p$. Use order $0$ when no positive order is attainable.\n\nGive a uniform exact procedure that takes $N$ and $1\\le t\\le N$ and returns a purity threshold $q_{N,t}\\in[1/(N+1),1]$. Specify each threshold by an integer polynomial and a rational open interval in which it is the unique real root. Prove that for every allowed $p$,\n$$\n\\bigl(\\exists\\,\\rho\\succeq0,\\ \\operatorname{Tr}\\rho=1,\\ \n\\operatorname{Tr}(\\rho^2)=p,\\ \\rho_t=I_{t+1}/(t+1)\\bigr)\n\\quad\\Longleftrightarrow\\quad p\\le q_{N,t}.\n$$\nThe largest attainable order is then $\\max\\bigl(\\{0\\}\\cup\\{t\\in\\{1,\\ldots,N\\}:p\\le q_{N,t}\\}\\bigr)$.",
+          "title": "Maximum total anticoherence order at fixed global purity",
+          "value": "The exact thresholds determine how many orders of spin moments can be made isotropic at each global purity and spin. They give both attainment and exclusion at every step of the purity diagram."
+        },
+        "zh": {
+          "statement": "对每个自旋 $j=N/2$ 和上述范围内给定的全局纯度 $p$，求纯度恰为 $p$ 的状态可达到的最高总反相干阶数 $t$。如果任何正阶数都无法达到，记最高阶数为 $0$。\n\n给出一个统一的精确算法，输入 $N$ 和 $1\\le t\\le N$，输出纯度阈值 $q_{N,t}\\in[1/(N+1),1]$。每个阈值用一个整数系数多项式和一个有理端点开区间表示，阈值是该多项式在区间内的唯一实根。证明对每个允许的 $p$，\n$$\n\\bigl(\\exists\\,\\rho\\succeq0,\\ \\operatorname{Tr}\\rho=1,\\ \n\\operatorname{Tr}(\\rho^2)=p,\\ \\rho_t=I_{t+1}/(t+1)\\bigr)\n\\quad\\Longleftrightarrow\\quad p\\le q_{N,t}.\n$$\n于是最高可达阶数为 $\\max\\bigl(\\{0\\}\\cup\\{t\\in\\{1,\\ldots,N\\}:p\\le q_{N,t}\\}\\bigr)$。",
+          "title": "给定全局纯度时的最大总反相干阶数",
+          "value": "精确阈值决定了在每个自旋和全局纯度下，最高能使多少阶自旋矩同时具有各向同性。纯度阶梯的每一级都由可达性和相应的上界确定。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Jérôme Denis",
+          "Tara Lacaille",
+          "John Martin",
+          "Eduardo Serrano-Ensástiga"
+        ],
+        "locator": "§ V.B, “Maximal anticoherence order for mixed states at fixed purity”, opening paragraph, printed and PDF p. 11, right column. The authors ask for the maximal order $t$ that a mixed spin state can attain at fixed global purity.",
+        "path": "README.md",
+        "prior_credit": "Denis, Lacaille, Martin and Serrano-Ensástiga pose the fixed-purity optimization in § V.B. Their explicit states establish attainability at selected purities for $j=3/2,2,5/2$. Figure 3 combines those constructions with numerical searches described on p. 12. The general-spin purity thresholds are the requested determination.",
+        "revision": "1f21aa9d199a3519da5b94e56cd12ae80bb98067",
+        "sha256": "f4a63c5bcf17dc4ba7e1263f3abf445b19098acc5b5f8f8f2f1d94f2aac36702"
+      },
+      "state": "preparing",
+      "target_digest": "ea5fe132067ce9a985389381a637f3f9613c9cd7f68d392d5bad8f79bd885d2a"
+    }
+  }
 }
