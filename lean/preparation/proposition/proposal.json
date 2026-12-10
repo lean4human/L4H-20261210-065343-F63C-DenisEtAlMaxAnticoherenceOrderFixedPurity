@@ -1,0 +1,114 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $N=2j$ be a positive integer. A spin-$j$ density matrix $\\rho$ is positive semidefinite with trace one on $\\mathcal H_j\\cong\\mathbb C^{N+1}$.",
+      "id": "spin-and-density",
+      "lean_fragment": "def fixedPurityFeasible (n t : ℕ) (p : ℝ) : Prop :=\n  ∃ ρ : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ,\n    ρ.PosSemidef ∧ ρ.trace = 1 ∧ (ρ * ρ).trace.re = p ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Its global purity is $p=\\operatorname{Tr}(\\rho^2)$. Allow $1/(N+1)\\le p\\le1$, with $p=1$ the pure-state endpoint displayed in Figure 3.",
+      "id": "exact-global-purity",
+      "lean_fragment": "          1 / ((n : ℝ) + 1) ≤ q ∧ q ≤ 1 ∧\n          ∀ p : ℝ, 1 / ((n : ℝ) + 1) ≤ p → p ≤ 1 →\n            (fixedPurityFeasible n t p ↔ p ≤ q)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Embed $\\mathcal H_j$ as the fully symmetric subspace of $N$ qubits, and let $\\rho_t$ be the reduced state on the symmetric subspace of the first $t$ qubits, obtained by tracing out the last $N-t$ qubits.",
+      "id": "symmetric-qubit-reduction",
+      "lean_fragment": "noncomputable def fixedPurityDickeSplit (n t : ℕ) :\n    Matrix (Fin (t + 1) × Fin (n - t + 1)) (Fin (n + 1)) ℂ :=\n  Matrix.of fun ab r =>\n    if ab.1.val + ab.2.val = r.val then\n      ((Real.sqrt ((t.choose ab.1.val : ℝ) * ((n - t).choose ab.2.val : ℝ)) /\n        Real.sqrt (n.choose r.val : ℝ) : ℝ) : ℂ)\n    else 0\n\n/-- For t ≤ n, the partial trace over the last n − t qubits in Dicke coordinates. -/\nnoncomputable def fixedPurityReduction {n : ℕ} (t : ℕ)\n    (ρ : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) :\n    Matrix (Fin (t + 1)) (Fin (t + 1)) ℂ :=\n  let split := fixedPurityDickeSplit n t\n  let splitState := split * ρ * split.conjTranspose\n  Matrix.of fun a b => ∑ r : Fin (n - t + 1), splitState (a, r) (b, r)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For $1\\le t\\le N$, a state has total $t$-anticoherence precisely when $\\rho_t=I_{t+1}/(t+1)$.",
+      "id": "total-t-anticoherence",
+      "lean_fragment": "def fixedPurityFeasible (n t : ℕ) (p : ℝ) : Prop :=\n  ∃ ρ : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ,\n    ρ.PosSemidef ∧ ρ.trace = 1 ∧ (ρ * ρ).trace.re = p ∧\n      fixedPurityReduction t ρ =\n        (1 / ((t : ℂ) + 1)) • (1 : Matrix (Fin (t + 1)) (Fin (t + 1)) ℂ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Give a uniform exact procedure that takes $N$ and $1\\le t\\le N$ and returns a purity threshold $q_{N,t}\\in[1/(N+1),1]$. Specify each threshold by an integer polynomial and a rational open interval in which it is the unique real root.",
+      "id": "computable-isolated-cutoffs",
+      "lean_fragment": "/-- Polynomial coefficients in ascending degree, two endpoint numerators,\nand their common denominator. -/\nabbrev FixedPurityThresholdCode := List ℤ × ℤ × ℤ × ℕ\n\n/-- The code specifies the unique real root in its rational open interval. -/\ndef fixedPurityIsolates (code : FixedPurityThresholdCode) (q : ℝ) : Prop :=\n  let (coeffs, lower, upper, denom) := code\n  let a : ℝ := (lower : ℝ) / (denom : ℝ)\n  let b : ℝ := (upper : ℝ) / (denom : ℝ)\n  let eval (x : ℝ) := coeffs.foldr (fun c acc => (c : ℝ) + x * acc) 0\n  0 < denom ∧ a < q ∧ q < b ∧ eval q = 0 ∧\n    ∀ x : ℝ, a < x → x < b → eval x = 0 → x = q\n\n/-- Give the exact purity cutoff for every positive order at every spin n/2.\nTake the largest feasible order, using zero when no positive order is feasible. -/\ndef wishpool_target_prop : Prop :=\n  ∃ cutoff : ℕ → ℕ → FixedPurityThresholdCode,\n    Computable₂ cutoff ∧\n      ∀ n t : ℕ, 1 ≤ n → 1 ≤ t → t ≤ n →\n        ∃ q : ℝ,\n          fixedPurityIsolates (cutoff n t) q ∧\n          1 / ((n : ℝ) + 1) ≤ q ∧ q ≤ 1 ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove that for every allowed $p$,\n$$\n\\bigl(\\exists\\,\\rho\\succeq0,\\ \\operatorname{Tr}\\rho=1,\\ \n\\operatorname{Tr}(\\rho^2)=p,\\ \\rho_t=I_{t+1}/(t+1)\\bigr)\n\\quad\\Longleftrightarrow\\quad p\\le q_{N,t}.\n$$",
+      "id": "attainment-and-exclusion",
+      "lean_fragment": "      ∀ n t : ℕ, 1 ≤ n → 1 ≤ t → t ≤ n →\n        ∃ q : ℝ,\n          fixedPurityIsolates (cutoff n t) q ∧\n          1 / ((n : ℝ) + 1) ≤ q ∧ q ≤ 1 ∧\n          ∀ p : ℝ, 1 / ((n : ℝ) + 1) ≤ p → p ≤ 1 →\n            (fixedPurityFeasible n t p ↔ p ≤ q)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every spin $j=N/2$ and every fixed global purity $p$ in the stated range, determine the greatest order $t$ of total anticoherence attainable by a state of purity exactly $p$. Use order $0$ when no positive order is attainable.\n\nGive a uniform exact procedure that takes $N$ and $1\\le t\\le N$ and returns a purity threshold $q_{N,t}\\in[1/(N+1),1]$. Specify each threshold by an integer polynomial and a rational open interval in which it is the unique real root. Prove that for every allowed $p$,\n$$\n\\bigl(\\exists\\,\\rho\\succeq0,\\ \\operatorname{Tr}\\rho=1,\\ \n\\operatorname{Tr}(\\rho^2)=p,\\ \\rho_t=I_{t+1}/(t+1)\\bigr)\n\\quad\\Longleftrightarrow\\quad p\\le q_{N,t}.\n$$\nThe largest attainable order is then $\\max\\bigl(\\{0\\}\\cup\\{t\\in\\{1,\\ldots,N\\}:p\\le q_{N,t}\\}\\bigr)$.",
+      "id": "maximum-order-with-zero",
+      "lean_fragment": "/-- Give the exact purity cutoff for every positive order at every spin n/2.\nTake the largest feasible order, using zero when no positive order is feasible. -/\ndef wishpool_target_prop : Prop :=\n  ∃ cutoff : ℕ → ℕ → FixedPurityThresholdCode,\n    Computable₂ cutoff ∧\n      ∀ n t : ℕ, 1 ≤ n → 1 ≤ t → t ≤ n →\n        ∃ q : ℝ,\n          fixedPurityIsolates (cutoff n t) q ∧\n          1 / ((n : ℝ) + 1) ≤ q ∧ q ≤ 1 ∧\n          ∀ p : ℝ, 1 / ((n : ℝ) + 1) ≤ p → p ≤ 1 →\n            (fixedPurityFeasible n t p ↔ p ≤ q)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-1f21aa9d199a3519da5b94e56cd12ae80bb98067",
+  "reading": {
+    "en": {
+      "contribution": "The target uses a single computable procedure to return an integer polynomial and a rational interval isolating each exact purity cutoff. The cutoff characterizes attainability in both directions and determines the greatest attainable order by a finite maximum that includes zero.",
+      "credit": "Jérôme Denis, Tara Lacaille, John Martin and Eduardo Serrano-Ensástiga pose the question in arXiv:2605.29436v1, § V.B, p. 11. Their Definition 1, Eq. (5) and axiom (T1) supply the criterion. Figure 3, Table I and the associated examples treat low spins. The algebraic encoding and zero-order convention belong to the Lean4Human formulation.",
+      "motivation": "Section V.B asks how many orders of spin moments can be made isotropic at a prescribed global purity. An exact cutoff for each order identifies where that order can be attained and where every state of the prescribed purity falls short.",
+      "statement": "For every spin $j=N/2$ and every fixed global purity $p$ in the stated range, determine the greatest order $t$ of total anticoherence attainable by a state of purity exactly $p$. Use order $0$ when no positive order is attainable.\n\nGive a uniform exact procedure that takes $N$ and $1\\le t\\le N$ and returns a purity threshold $q_{N,t}\\in[1/(N+1),1]$. Specify each threshold by an integer polynomial and a rational open interval in which it is the unique real root. Prove that for every allowed $p$,\n$$\n\\bigl(\\exists\\,\\rho\\succeq0,\\ \\operatorname{Tr}\\rho=1,\\ \n\\operatorname{Tr}(\\rho^2)=p,\\ \\rho_t=I_{t+1}/(t+1)\\bigr)\n\\quad\\Longleftrightarrow\\quad p\\le q_{N,t}.\n$$\nThe largest attainable order is then $\\max\\bigl(\\{0\\}\\cup\\{t\\in\\{1,\\ldots,N\\}:p\\le q_{N,t}\\}\\bigr)$.",
+      "title": "Maximum total anticoherence order at fixed global purity"
+    },
+    "zh": {
+      "contribution": "冻结目标要求一个统一的可计算过程，用整数系数多项式及有理端点开区间唯一隔离各阶的精确纯度阈值。阈值双向刻画可达性，最高阶由包含零的有限集合取最大值得到。",
+      "credit": "Jérôme Denis、Tara Lacaille、John Martin 与 Eduardo Serrano-Ensástiga 在 arXiv:2605.29436v1 第 11 页第 V.B 节提出此问。定义 1、式 (5) 和公理 (T1) 给出判据，图 3、表 I 及所引构造涉及若干低自旋。代数编码和零阶约定属于本次 Lean4Human 题面。",
+      "motivation": "论文第 V.B 节问，在全局纯度给定时，最多能够使多少阶自旋矩具有各向同性。各阶的精确纯度阈值同时界定可达的纯度，以及在该阶任何状态都无法达到总反相干的纯度。",
+      "statement": "对每个自旋 $j=N/2$ 和上述范围内给定的全局纯度 $p$，求纯度恰为 $p$ 的状态可达到的最高总反相干阶数 $t$。如果任何正阶数都无法达到，记最高阶数为 $0$。\n\n给出一个统一的精确算法，输入 $N$ 和 $1\\le t\\le N$，输出纯度阈值 $q_{N,t}\\in[1/(N+1),1]$。每个阈值用一个整数系数多项式和一个有理端点开区间表示，阈值是该多项式在区间内的唯一实根。证明对每个允许的 $p$，\n$$\n\\bigl(\\exists\\,\\rho\\succeq0,\\ \\operatorname{Tr}\\rho=1,\\ \n\\operatorname{Tr}(\\rho^2)=p,\\ \\rho_t=I_{t+1}/(t+1)\\bigr)\n\\quad\\Longleftrightarrow\\quad p\\le q_{N,t}.\n$$\n于是最高可达阶数为 $\\max\\bigl(\\{0\\}\\cup\\{t\\in\\{1,\\ldots,N\\}:p\\le q_{N,t}\\}\\bigr)$。",
+      "title": "给定全局纯度时的最大总反相干阶数"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-065343-F63C-DenisEtAlMaxAnticoherenceOrderFixedPurity",
+  "review_scope": {
+    "boundary_cases": "Both purity endpoints and order N are included. At order N the reduction is the full state, so its cutoff has to be the minimum purity. At purity one the witnesses must be pure. Zero is the value when no positive order is feasible.",
+    "correspondence": {
+      "conclusion": "One computable cutoff function provides an isolated real threshold for each admissible spin and order. At every allowed purity, feasibility is equivalent to lying at or below the threshold.",
+      "correspondence": "The right-to-left direction supplies an exact-purity state at each admissible purity below or at the cutoff. The left-to-right direction excludes higher purities. The finite maximum of feasible orders together with zero recovers the requested greatest order.",
+      "definitions": "Definition 1 and Eqs. (1), (4) and (5) use the fully symmetric N-qubit embedding and the maximally mixed reduction on dimension t + 1. The target implements that partial trace in normalized Dicke coordinates.",
+      "hypotheses": "The spin is j = N/2 with positive integer N, the order is an integer from 1 through N, and the matrix is positive semidefinite and trace one. Exact global purity is in the closed interval from 1/(N+1) to 1.",
+      "reviewer": "site-review-rEuLAHM9pyqI_qjN02FT_bCuKvMLiudveDbZFlQBoSE",
+      "scope": "The target records the fixed-purity total-anticoherence question. The uniform algebraic output format and zero-order convention are choices in the formalization. The authors receive credit for the question, the reduction criterion, and their low-spin constructions.",
+      "source_statement": "The opening of § V.B, p. 11, asks for the greatest anticoherence order attainable at fixed global purity. Figure 3 identifies the order as total and includes the pure-state endpoint."
+    },
+    "dependencies": "The source comparison uses Definition 1, Eqs. (1), (4)–(6), axiom (T1), footnote 2 and § V.B. The Lean definitions use Mathlib matrix operations, real square roots, and the computability condition on the cutoff function.",
+    "domains": "Natural numbers index the positive spin size and order. The state is a complex square matrix of size N+1. The threshold and purity are reals, and an integer polynomial and strict rational interval describe the threshold.",
+    "nonvacuity": "The maximally mixed spin state has minimum purity and realizes every order. For a feasible state, mixing with the maximally mixed state preserves the marginal condition and continuously reaches every purity between those states.",
+    "preparer": "site-publication-1f21aa9d199a3519da5b94e56cd12ae80bb98067",
+    "reviewer": "site-review-rEuLAHM9pyqI_qjN02FT_bCuKvMLiudveDbZFlQBoSE",
+    "source_sha256": "f4a63c5bcf17dc4ba7e1263f3abf445b19098acc5b5f8f8f2f1d94f2aac36702",
+    "target_digest": "ea5fe132067ce9a985389381a637f3f9613c9cd7f68d392d5bad8f79bd885d2a"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Jérôme Denis",
+      "Tara Lacaille",
+      "John Martin",
+      "Eduardo Serrano-Ensástiga"
+    ],
+    "locator": "§ V.B, “Maximal anticoherence order for mixed states at fixed purity”, opening paragraph, printed and PDF p. 11, right column. The authors ask for the maximal order $t$ that a mixed spin state can attain at fixed global purity.",
+    "path": "README.md",
+    "prior_credit": "Denis, Lacaille, Martin and Serrano-Ensástiga pose the fixed-purity optimization in § V.B. Their explicit states establish attainability at selected purities for $j=3/2,2,5/2$. Figure 3 combines those constructions with numerical searches described on p. 12. The general-spin purity thresholds are the requested determination.",
+    "revision": "1f21aa9d199a3519da5b94e56cd12ae80bb98067",
+    "sha256": "f4a63c5bcf17dc4ba7e1263f3abf445b19098acc5b5f8f8f2f1d94f2aac36702"
+  },
+  "source_digest": "f4a63c5bcf17dc4ba7e1263f3abf445b19098acc5b5f8f8f2f1d94f2aac36702",
+  "sources": {
+    "README.md": {
+      "sha256": "f4a63c5bcf17dc4ba7e1263f3abf445b19098acc5b5f8f8f2f1d94f2aac36702"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators Matrix ComplexOrder\n\n/-- Split the normalized Dicke basis between the retained and traced qubits. -/\nnoncomputable def fixedPurityDickeSplit (n t : ℕ) :\n    Matrix (Fin (t + 1) × Fin (n - t + 1)) (Fin (n + 1)) ℂ :=\n  Matrix.of fun ab r =>\n    if ab.1.val + ab.2.val = r.val then\n      ((Real.sqrt ((t.choose ab.1.val : ℝ) * ((n - t).choose ab.2.val : ℝ)) /\n        Real.sqrt (n.choose r.val : ℝ) : ℝ) : ℂ)\n    else 0\n\n/-- For t ≤ n, the partial trace over the last n − t qubits in Dicke coordinates. -/\nnoncomputable def fixedPurityReduction {n : ℕ} (t : ℕ)\n    (ρ : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) :\n    Matrix (Fin (t + 1)) (Fin (t + 1)) ℂ :=\n  let split := fixedPurityDickeSplit n t\n  let splitState := split * ρ * split.conjTranspose\n  Matrix.of fun a b => ∑ r : Fin (n - t + 1), splitState (a, r) (b, r)\n\n/-- A state of purity exactly p attains total t-anticoherence. -/\ndef fixedPurityFeasible (n t : ℕ) (p : ℝ) : Prop :=\n  ∃ ρ : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ,\n    ρ.PosSemidef ∧ ρ.trace = 1 ∧ (ρ * ρ).trace.re = p ∧\n      fixedPurityReduction t ρ =\n        (1 / ((t : ℂ) + 1)) • (1 : Matrix (Fin (t + 1)) (Fin (t + 1)) ℂ)\n\n/-- Polynomial coefficients in ascending degree, two endpoint numerators,\nand their common denominator. -/\nabbrev FixedPurityThresholdCode := List ℤ × ℤ × ℤ × ℕ\n\n/-- The code specifies the unique real root in its rational open interval. -/\ndef fixedPurityIsolates (code : FixedPurityThresholdCode) (q : ℝ) : Prop :=\n  let (coeffs, lower, upper, denom) := code\n  let a : ℝ := (lower : ℝ) / (denom : ℝ)\n  let b : ℝ := (upper : ℝ) / (denom : ℝ)\n  let eval (x : ℝ) := coeffs.foldr (fun c acc => (c : ℝ) + x * acc) 0\n  0 < denom ∧ a < q ∧ q < b ∧ eval q = 0 ∧\n    ∀ x : ℝ, a < x → x < b → eval x = 0 → x = q\n\n/-- Give the exact purity cutoff for every positive order at every spin n/2.\nTake the largest feasible order, using zero when no positive order is feasible. -/\ndef wishpool_target_prop : Prop :=\n  ∃ cutoff : ℕ → ℕ → FixedPurityThresholdCode,\n    Computable₂ cutoff ∧\n      ∀ n t : ℕ, 1 ≤ n → 1 ≤ t → t ≤ n →\n        ∃ q : ℝ,\n          fixedPurityIsolates (cutoff n t) q ∧\n          1 / ((n : ℝ) + 1) ≤ q ∧ q ≤ 1 ∧\n          ∀ p : ℝ, 1 / ((n : ℝ) + 1) ≤ p → p ≤ 1 →\n            (fixedPurityFeasible n t p ↔ p ≤ q)\n",
+    "state": "preparing",
+    "target_digest": "ea5fe132067ce9a985389381a637f3f9613c9cd7f68d392d5bad8f79bd885d2a"
+  },
+  "target_id": "proposition"
+}

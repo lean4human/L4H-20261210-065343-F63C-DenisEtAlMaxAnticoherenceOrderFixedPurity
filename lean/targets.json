@@ -24,6 +24,30 @@
           "value": "精确阈值决定了在每个自旋和全局纯度下，最高能使多少阶自旋矩同时具有各向同性。纯度阶梯的每一级都由可达性和相应的上界确定。"
         }
       },
+      "review": {
+        "boundary_cases": "Both purity endpoints and order N are included. At order N the reduction is the full state, so its cutoff has to be the minimum purity. At purity one the witnesses must be pure. Zero is the value when no positive order is feasible.",
+        "correspondence": {
+          "conclusion": "One computable cutoff function provides an isolated real threshold for each admissible spin and order. At every allowed purity, feasibility is equivalent to lying at or below the threshold.",
+          "correspondence": "The right-to-left direction supplies an exact-purity state at each admissible purity below or at the cutoff. The left-to-right direction excludes higher purities. The finite maximum of feasible orders together with zero recovers the requested greatest order.",
+          "definitions": "Definition 1 and Eqs. (1), (4) and (5) use the fully symmetric N-qubit embedding and the maximally mixed reduction on dimension t + 1. The target implements that partial trace in normalized Dicke coordinates.",
+          "hypotheses": "The spin is j = N/2 with positive integer N, the order is an integer from 1 through N, and the matrix is positive semidefinite and trace one. Exact global purity is in the closed interval from 1/(N+1) to 1.",
+          "reviewer": "site-review-rEuLAHM9pyqI_qjN02FT_bCuKvMLiudveDbZFlQBoSE",
+          "scope": "The target records the fixed-purity total-anticoherence question. The uniform algebraic output format and zero-order convention are choices in the formalization. The authors receive credit for the question, the reduction criterion, and their low-spin constructions.",
+          "source_statement": "The opening of § V.B, p. 11, asks for the greatest anticoherence order attainable at fixed global purity. Figure 3 identifies the order as total and includes the pure-state endpoint."
+        },
+        "dependencies": "The source comparison uses Definition 1, Eqs. (1), (4)–(6), axiom (T1), footnote 2 and § V.B. The Lean definitions use Mathlib matrix operations, real square roots, and the computability condition on the cutoff function.",
+        "domains": "Natural numbers index the positive spin size and order. The state is a complex square matrix of size N+1. The threshold and purity are reals, and an integer polynomial and strict rational interval describe the threshold.",
+        "evidence": {
+          "audit_sha256": "474c5438adc8b823f6b9e678b38903afa0700dd8c380136a3e10485d636168a7",
+          "owner_pull_request": 1,
+          "proposal_sha256": "787905a3c7d146d513964e8312c89670f7de4273774a5502662a923f141997e2"
+        },
+        "nonvacuity": "The maximally mixed spin state has minimum purity and realizes every order. For a feasible state, mixing with the maximally mixed state preserves the marginal condition and continuously reaches every purity between those states.",
+        "preparer": "site-publication-1f21aa9d199a3519da5b94e56cd12ae80bb98067",
+        "reviewer": "site-review-rEuLAHM9pyqI_qjN02FT_bCuKvMLiudveDbZFlQBoSE",
+        "source_sha256": "f4a63c5bcf17dc4ba7e1263f3abf445b19098acc5b5f8f8f2f1d94f2aac36702",
+        "target_digest": "ea5fe132067ce9a985389381a637f3f9613c9cd7f68d392d5bad8f79bd885d2a"
+      },
       "source": {
         "authors": [
           "Jérôme Denis",
@@ -37,7 +61,7 @@
         "revision": "1f21aa9d199a3519da5b94e56cd12ae80bb98067",
         "sha256": "f4a63c5bcf17dc4ba7e1263f3abf445b19098acc5b5f8f8f2f1d94f2aac36702"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "ea5fe132067ce9a985389381a637f3f9613c9cd7f68d392d5bad8f79bd885d2a"
     }
   }

@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "At N=1 this is a two-dimensional state space. The positivity condition admits singular states and thus includes rank-one and mixed states.",
+      "clause": "spin-and-density",
+      "conclusion": "An admissible witness is a spin density matrix subject to the exact-purity and reduction constraints in the same conjunction.",
+      "definitions": "The normalized Dicke basis identifies the spin-j Hilbert space with dimension N+1. The square complex matrix on Fin (n+1) represents a state on that space.",
+      "dependencies": "Section II.A identifies the spin space with the symmetric sector. Mathlib PosSemidef and trace express the usual matrix state conditions.",
+      "hypotheses": "The gate 1 ≤ n gives positive spin size. The witness is positive semidefinite and has trace one as required of the density matrices in § II.A.",
+      "nonvacuity": "The normalized identity is a positive semidefinite trace-one matrix for every positive spin size and realizes the minimum allowed purity.",
+      "quantifiers": "For each admissible spin size and order, feasibility at a given purity permits any state of that spin as the existential witness.",
+      "scope_and_credit": "The state space follows the paper and includes the pure endpoint used in Figure 3. The Dicke-coordinate realization is the chosen Lean representation.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The lower endpoint is the purity of the normalized identity. At the upper endpoint a positive trace-one matrix of purity one has rank one.",
+      "clause": "exact-global-purity",
+      "conclusion": "The feasible witness has exactly the prescribed purity, as requested in § V.B and used in the purity column of Table I.",
+      "definitions": "Lean uses the real part of the trace of the matrix square. For a Hermitian density matrix the trace of the square is real and equals global purity.",
+      "dependencies": "The purity variable refers to the full matrix. Equation (5) supplies the independent condition on the reduced matrix.",
+      "hypotheses": "The witness has both positive semidefiniteness and trace one. Its purity must equal p, and the outer hypotheses bound p by the full-state dimension.",
+      "nonvacuity": "The global purity interval contains the identity purity and the pure-state endpoint, and their convex mixtures realize all intermediate values as state purities.",
+      "quantifiers": "For each admissible spin and order the proposition ranges over every real p in the stated closed interval. Each feasible p has a density-matrix witness.",
+      "scope_and_credit": "Section V.B and Table I supply the global purity convention. Figure 3 includes the pure-state endpoint that the closed domain retains.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At t=n the discarded symmetric factor has dimension one and the split followed by the partial trace returns the full matrix.",
+      "clause": "symmetric-qubit-reduction",
+      "conclusion": "Multiplying by the split map and its conjugate transpose embeds the spin matrix in the two-block basis. Summing equal discarded indices then gives the retained partial trace.",
+      "definitions": "A normalized Dicke vector of weight r splits across retained weight a and discarded weight b. For a+b=r the coefficient is the square root of choose(t,a) times choose(n−t,b), divided by the square root of choose(n,r).",
+      "dependencies": "Equations (1) and (4) specify the physical partial trace. The Dicke coefficient counts computational-basis strings in the two blocks and implements that map in coordinates.",
+      "hypotheses": "The outer hypothesis t ≤ n gives the intended natural-number subtraction. The index r in Fin (n+1) makes the binomial denominator positive.",
+      "nonvacuity": "The split and partial trace are defined for every admissible spin and order. In particular they map the full maximally mixed state to its maximally mixed reduction.",
+      "quantifiers": "For every density matrix in the spin sector, the reduction applies at each admissible n and t. The summation ranges over all basis states of the discarded symmetric block.",
+      "scope_and_credit": "The authors give the symmetric embedding and reduced-state characterization. The displayed normalized Dicke split is the target’s coordinate implementation.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For t=n the full density matrix must be the normalized identity. A pure state with t>n−t cannot have a retained marginal of rank t+1.",
+      "clause": "total-t-anticoherence",
+      "conclusion": "By Definition 1 and Eq. (5), the normalized identity condition is exactly t-anticoherence. By axiom (T1), this is when an admissible total measure attains one.",
+      "definitions": "The reduction is the normalized identity matrix on the retained symmetric space with dimension t+1. Lean uses scalar multiplication of the identity matrix.",
+      "dependencies": "The equivalence uses the paper’s reduced-state criterion and (T1). It is independent of a choice of total measure or of the proposed channels for (T4).",
+      "hypotheses": "The same witness supplies positivity, unit trace and exact global purity. The top-level order bounds give the domain in the paper’s footnote 2.",
+      "nonvacuity": "The maximally mixed full state has maximally mixed reductions at all orders, so every order is represented in the feasibility problem.",
+      "quantifiers": "A state is tested at each integer order t from 1 through n. Feasibility asks whether any state of the fixed purity passes that order’s test.",
+      "scope_and_credit": "Definition 1 and (T1) govern total anticoherence. The bounds retain the stated mixed-state order domain and the Figure 3 pure endpoint.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The rational isolating interval is open and may extend beyond the purity range, so a threshold at either allowed endpoint can be isolated.",
+      "clause": "computable-isolated-cutoffs",
+      "conclusion": "The polynomial vanishes at q, and every real root in the same open rational interval equals q. The algorithm therefore returns an exact threshold description.",
+      "definitions": "The code contains integer coefficients in ascending powers, two signed endpoint numerators and a positive common denominator. The fold evaluates the polynomial at a real input.",
+      "dependencies": "The cutoff uses finite integer data and Computable₂. The separate feasibility equivalence determines the mathematical threshold that the code must encode.",
+      "hypotheses": "The code has a positive denominator and strict interval inequalities a<q<b. The real q lies in the closed purity interval for the spin.",
+      "nonvacuity": "Strict interval membership, evaluation at the root and the uniqueness condition require the code to describe an actual single root.",
+      "quantifiers": "A single computable function is chosen before n and t. For each admissible pair there is a real q isolated by the output for that pair.",
+      "scope_and_credit": "The paper asks for the exact maximal order and presents a low-spin staircase. The uniform computability and algebraic root encoding are explicitly chosen in the registered formulation.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Equality p=q is covered by the feasible direction. If q=1 the condition includes pure witnesses, and if t=n it reduces to the minimum-purity witness.",
+      "clause": "attainment-and-exclusion",
+      "conclusion": "Feasibility implies p≤q and p≤q implies feasibility. Hence the cutoff is attained and all greater allowed purities are excluded for this order.",
+      "definitions": "Feasibility means existence of a complex positive semidefinite unit-trace matrix of exact purity p whose retained symmetric marginal is maximally mixed.",
+      "dependencies": "Linearity of the reduced-state condition explains why a cutoff expresses the feasible purity range. Figure 3 and the cited low-spin examples illustrate the form of the answer.",
+      "hypotheses": "Both sides of the equivalence are required for all p between the dimension-dependent lower bound and one, including equality at both bounds.",
+      "nonvacuity": "Mixing a feasible witness with the normalized identity retains the marginal condition. Its purity varies continuously from the minimum to the purity of the witness.",
+      "quantifiers": "After fixing the admissible spin and order, one threshold works simultaneously for every real p in the full allowed purity interval.",
+      "scope_and_credit": "Section V.B poses the optimization. Its state constructions establish attainability at selected low-spin points, with numerical searches accompanying the exhibited transitions.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "If no positive order passes the threshold test, the finite maximum is zero. At the minimum purity all orders pass and the maximum is N.",
+      "clause": "maximum-order-with-zero",
+      "conclusion": "The pointwise equivalence identifies the entire feasible-order set, so its maximum with zero is the desired value. The Lean definition supplies the cutoff theorem from which that expression follows.",
+      "definitions": "The derived maximum selects the greatest order whose cutoff is at least p, from a set that also contains the conventional value zero.",
+      "dependencies": "The finite maximum follows from the cutoff equivalence and the bounded order range. The nested-order observation in § II.A agrees with this interpretation.",
+      "hypotheses": "Every positive candidate order is bounded by N. Its test uses the same fixed purity p and the threshold computed for the given spin and order.",
+      "nonvacuity": "Adjoining zero makes the finite set always nonempty. The normalized identity ensures the maximal order is achieved at the minimum purity.",
+      "quantifiers": "For any positive spin size and allowed purity, the cutoff description applies to every member of the finite order range 1 through N.",
+      "scope_and_credit": "The authors ask for the highest attainable order. Lean4Human makes the convention for an empty positive-order set explicit and derives the maximum from per-order cutoffs.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "787905a3c7d146d513964e8312c89670f7de4273774a5502662a923f141997e2",
+  "repository": "lean4human/L4H-20261210-065343-F63C-DenisEtAlMaxAnticoherenceOrderFixedPurity",
+  "reviewer_operation": "site-review-rEuLAHM9pyqI_qjN02FT_bCuKvMLiudveDbZFlQBoSE",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen manuscript specifies the spin density-matrix domain, exact global purity, the symmetric-qubit partial trace, the total-anticoherence criterion, all positive orders up to N, the uniform output and isolated-root code, the two directions of the threshold test, and the derived maximum with a zero convention. Each obligation is anchored to the frozen manuscript and Target.lean. Definition 1, Eq. (5), axiom (T1) and § V.B support the correspondence, with Figure 3 and Table I crediting the low-spin evidence. The algebraic output format is stated as the formalization’s choice.",
+  "source_digest": "f4a63c5bcf17dc4ba7e1263f3abf445b19098acc5b5f8f8f2f1d94f2aac36702",
+  "target_id": "proposition"
+}
